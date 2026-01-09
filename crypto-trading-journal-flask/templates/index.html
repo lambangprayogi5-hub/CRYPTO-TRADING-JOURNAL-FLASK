@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Trading Journal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <div id="app">
+        <!-- Header -->
+        <div class="bg-gray-800 border-b border-gray-700 px-4 py-4">
+            <h1 class="text-2xl font-bold text-blue-400">Crypto Trading Journal</h1>
+            <p class="text-gray-400 text-sm mt-1">Python Flask Edition</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="bg-gray-800 border-b border-gray-700 px-4 py-2 flex gap-2 overflow-x-auto">
+            <button onclick="showTab('dashboard')" id="btn-dashboard" class="px-4 py-2 rounded-lg bg-blue-600">
+                📊 Dashboard
+            </button>
+            <button onclick="showTab('trades')" id="btn-trades" class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600">
+                📋 Trades
+            </button>
+            <button onclick="showAddTradeModal()" class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 ml-auto">
+                ➕ Add Trade
+            </button>
+        </div>
+
+        <!-- Content -->
+        <div class="p-4">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <p class="text-gray-400 text-sm">Total P&L</p>
+                        <p id="stat-pnl" class="text-2xl font-bold text-green-400">$0.00</p>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <p class="text-gray-400 text-sm">Win Rate</p>
+                        <p id="stat-winrate" class="text-2xl font-bold text-blue-400">0%</p>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <p class="text-gray-400 text-sm">Winners</p>
+                        <p id="stat-winners" class="text-2xl font-bold text-green-400">0</p>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <p class="text-gray-400 text-sm">Losers</p>
+                        <p id="stat-losers" class="text-2xl font-bold text-red-400">0</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <h3 class="text-lg font-semibold mb-3">Performance Metrics</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Total Trades:</span>
+                                <span id="stat-total" class="font-semibold">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Average Win:</span>
+                                <span id="stat-avgwin" class="font-semibold text-green-400">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Average Loss:</span>
+                                <span id="stat-avgloss" class="font-semibold text-red-400">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Profit Factor:</span>
+                                <span id="stat-pf" class="font-semibold">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <h3 class="text-lg font-semibold mb-3">Recent Activity</h3>
+                        <div id="recent-trades" class="space-y-2">
+                            <p class="text-gray-400 text-center py-4">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trades Tab -->
+            <div id="trades-tab" class="space-y-4" style="display: none;">
+                <h2 class="text-xl font-semibold">Trade History</h2>
+                <div id="trades-list" class="space-y-3">
+                    <p class="text-gray-400 text-center py-4">Loading...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Trade Modal -->
+        <div id="add-trade-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50 overflow-y-auto">
+            <div class="bg-gray-800 rounded-lg p-6 max-w-2xl w-full max-h-screen overflow-y-auto">
+                <h2 class="text-2xl font-bold mb-4">Add New Trade</h2>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Pair *</label>
+                            <input type="text" id="input-pair" placeholder="BTC/USDT" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Side</label>
+                            <select id="input-side" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                                <option value="LONG">LONG</option>
+                                <option value="SHORT">SHORT</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Entry Price *</label>
+                            <input type="number" step="any" id="input-entry" placeholder="42000" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Exit Price *</label>
+                            <input type="number" step="any" id="input-exit" placeholder="43500" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Position Size (USDT) *</label>
+                            <input type="number" step="any" id="input-size" placeholder="1000" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Leverage</label>
+                            <input type="number" step="any" id="input-leverage" value="1" placeholder="1" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Entry Date *</label>
+                            <input type="date" id="input-entry-date" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Exit Date *</label>
+                            <input type="date" id="input-exit-date" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Fees (USDT)</label>
+                            <input type="number" step="any" id="input-fees" placeholder="2.5" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Setup/Strategy</label>
+                            <input type="text" id="input-setup" placeholder="Breakout, Pullback" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Notes</label>
+                        <textarea id="input-notes" placeholder="Alasan entry, kondisi market..." rows="3" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white"></textarea>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="saveTrade()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded">
+                            Save Trade
+                        </button>
+                        <button onclick="hideAddTradeModal()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let trades = [];
+
+        // Load trades saat halaman dibuka
+        async function loadTrades() {
+            try {
+                const response = await fetch('/api/trades');
+                trades = await response.json();
+                updateUI();
+            } catch (error) {
+                console.error('Error loading trades:', error);
+            }
+        }
+
+        // Calculate P&L
+        function calculatePnL(trade) {
+            const priceChange = trade.side === 'LONG' 
+                ? (trade.exitPrice - trade.entryPrice)
+                : (trade.entryPrice - trade.exitPrice);
+            return (priceChange / trade.entryPrice) * trade.positionSize * trade.leverage - (trade.fees || 0);
+        }
+
+        // Calculate statistics
+        function calculateStats() {
+            if (trades.length === 0) {
+                return { totalPnL: 0, winRate: 0, totalTrades: 0, winners: 0, losers: 0, avgWin: 0, avgLoss: 0 };
+            }
+
+            const pnls = trades.map(calculatePnL);
+            const totalPnL = pnls.reduce((sum, pnl) => sum + pnl, 0);
+            const winners = pnls.filter(pnl => pnl > 0);
+            const losers = pnls.filter(pnl => pnl < 0);
+            const winRate = (winners.length / trades.length) * 100;
+            const avgWin = winners.length > 0 ? winners.reduce((a, b) => a + b, 0) / winners.length : 0;
+            const avgLoss = losers.length > 0 ? losers.reduce((a, b) => a + b, 0) / losers.length : 0;
+
+            return {
+                totalPnL,
+                winRate,
+                totalTrades: trades.length,
+                winners: winners.length,
+                losers: losers.length,
+                avgWin,
+                avgLoss
+            };
+        }
+
+        // Update UI
+        function updateUI() {
+            const stats = calculateStats();
+
+            // Update stats
+            document.getElementById('stat-pnl').textContent = '$' + stats.totalPnL.toFixed(2);
+            document.getElementById('stat-pnl').className = `text-2xl font-bold ${stats.totalPnL >= 0 ? 'text-green-400' : 'text-red-400'}`;
+            document.getElementById('stat-winrate').textContent = stats.winRate.toFixed(1) + '%';
+            document.getElementById('stat-winners').textContent = stats.winners;
+            document.getElementById('stat-losers').textContent = stats.losers;
+            document.getElementById('stat-total').textContent = stats.totalTrades;
+            document.getElementById('stat-avgwin').textContent = '$' + stats.avgWin.toFixed(2);
+            document.getElementById('stat-avgloss').textContent = '$' + stats.avgLoss.toFixed(2);
+            document.getElementById('stat-pf').textContent = stats.avgLoss !== 0 ? Math.abs(stats.avgWin / stats.avgLoss).toFixed(2) : 'N/A';
+
+            // Update recent trades
+            const recentDiv = document.getElementById('recent-trades');
+            if (trades.length === 0) {
+                recentDiv.innerHTML = '<p class="text-gray-400 text-center py-4">Belum ada trade</p>';
+            } else {
+                const recent = trades.slice(-5).reverse();
+                recentDiv.innerHTML = recent.map(trade => {
+                    const pnl = calculatePnL(trade);
+                    return `
+                        <div class="flex justify-between items-center py-2 border-b border-gray-700">
+                            <div>
+                                <p class="font-semibold">${trade.pair}</p>
+                                <p class="text-sm text-gray-400">${trade.exitDate}</p>
+                            </div>
+                            <p class="font-semibold ${pnl >= 0 ? 'text-green-400' : 'text-red-400'}">
+                                ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}
+                            </p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Update trades list
+            const tradesDiv = document.getElementById('trades-list');
+            if (trades.length === 0) {
+                tradesDiv.innerHTML = '<div class="bg-gray-800 rounded-lg p-8 text-center border border-gray-700"><p class="text-gray-400">Belum ada trade</p></div>';
+            } else {
+                tradesDiv.innerHTML = trades.map(trade => {
+                    const pnl = calculatePnL(trade);
+                    return `
+                        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <h3 class="text-lg font-semibold">${trade.pair}</h3>
+                                        <span class="px-2 py-1 rounded text-xs font-semibold ${trade.side === 'LONG' ? 'bg-green-600' : 'bg-red-600'}">
+                                            ${trade.side}
+                                        </span>
+                                        <span class="text-sm text-gray-400">x${trade.leverage}</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 text-sm">
+                                        <div>
+                                            <span class="text-gray-400">Entry: </span>
+                                            <span class="font-semibold">$${trade.entryPrice}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-400">Exit: </span>
+                                            <span class="font-semibold">$${trade.exitPrice}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-400">Size: </span>
+                                            <span class="font-semibold">$${trade.positionSize}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-400">Date: </span>
+                                            <span class="font-semibold">${trade.exitDate}</span>
+                                        </div>
+                                    </div>
+                                    ${trade.notes ? `<p class="text-sm text-gray-400 mt-2">📝 ${trade.notes}</p>` : ''}
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-2xl font-bold ${pnl >= 0 ? 'text-green-400' : 'text-red-400'}">
+                                        ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}
+                                    </p>
+                                    <p class="text-sm text-gray-400">
+                                        ${((pnl / trade.positionSize) * 100).toFixed(2)}%
+                                    </p>
+                                    <button onclick="deleteTrade(${trade.id})" class="mt-2 text-red-400 hover:text-red-300 text-sm">
+                                        🗑️ Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Show/hide tabs
+        function showTab(tab) {
+            document.getElementById('dashboard-tab').style.display = tab === 'dashboard' ? 'block' : 'none';
+            document.getElementById('trades-tab').style.display = tab === 'trades' ? 'block' : 'none';
+            
+            document.getElementById('btn-dashboard').className = tab === 'dashboard' 
+                ? 'px-4 py-2 rounded-lg bg-blue-600'
+                : 'px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600';
+            document.getElementById('btn-trades').className = tab === 'trades'
+                ? 'px-4 py-2 rounded-lg bg-blue-600'
+                : 'px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600';
+        }
+
+        // Modal functions
+        function showAddTradeModal() {
+            document.getElementById('add-trade-modal').classList.remove('hidden');
+        }
+
+        function hideAddTradeModal() {
+            document.getElementById('add-trade-modal').classList.add('hidden');
+            clearForm();
+        }
+
+        function clearForm() {
+            document.getElementById('input-pair').value = '';
+            document.getElementById('input-side').value = 'LONG';
+            document.getElementById('input-entry').value = '';
+            document.getElementById('input-exit').value = '';
+            document.getElementById('input-size').value = '';
+            document.getElementById('input-leverage').value = '1';
+            document.getElementById('input-entry-date').value = '';
+            document.getElementById('input-exit-date').value = '';
+            document.getElementById('input-fees').value = '';
+            document.getElementById('input-setup').value = '';
+            document.getElementById('input-notes').value = '';
+        }
+
+        // Save trade
+        async function saveTrade() {
+            const trade = {
+                pair: document.getElementById('input-pair').value,
+                side: document.getElementById('input-side').value,
+                entryPrice: parseFloat(document.getElementById('input-entry').value),
+                exitPrice: parseFloat(document.getElementById('input-exit').value),
+                positionSize: parseFloat(document.getElementById('input-size').value),
+                leverage: parseFloat(document.getElementById('input-leverage').value),
+                entryDate: document.getElementById('input-entry-date').value,
+                exitDate: document.getElementById('input-exit-date').value,
+                fees: parseFloat(document.getElementById('input-fees').value || 0),
+                setup: document.getElementById('input-setup').value,
+                notes: document.getElementById('input-notes').value
+            };
+
+            if (!trade.pair || !trade.entryPrice || !trade.exitPrice || !trade.positionSize || !trade.entryDate || !trade.exitDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/trades', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(trade)
+                });
+
+                if (response.ok) {
+                    await loadTrades();
+                    hideAddTradeModal();
+                    showTab('trades');
+                }
+            } catch (error) {
+                console.error('Error saving trade:', error);
+                alert('Error saving trade');
+            }
+        }
+
+        // Delete trade
+        async function deleteTrade(id) {
+            if (!confirm('Hapus trade ini?')) return;
+
+            try {
+                const response = await fetch(`/api/trades/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadTrades();
+                }
+            } catch (error) {
+                console.error('Error deleting trade:', error);
+                alert('Error deleting trade');
+            }
+        }
+
+        // Load trades saat halaman dibuka
+        loadTrades();
+    </script>
+</body>
+</html>

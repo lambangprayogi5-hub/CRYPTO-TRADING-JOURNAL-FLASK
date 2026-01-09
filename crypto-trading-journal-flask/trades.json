@@ -1,0 +1,30 @@
+[
+  {
+    "pair": "SOL/USDT",
+    "side": "LONG",
+    "entryPrice": 134,
+    "exitPrice": 137,
+    "positionSize": 1,
+    "leverage": 10,
+    "entryDate": "2026-01-10",
+    "exitDate": "2026-01-10",
+    "fees": 0,
+    "setup": "SNR",
+    "notes": "SUDAH ADA PADA AREA SUPPOR( CALL DARI YUDHO)\n",
+    "id": 1767992025065
+  },
+  {
+    "pair": "SOL/USDT",
+    "side": "LONG",
+    "entryPrice": 134,
+    "exitPrice": 137,
+    "positionSize": 1,
+    "leverage": 10,
+    "entryDate": "2026-01-10",
+    "exitDate": "2026-01-10",
+    "fees": 0,
+    "setup": "SNR",
+    "notes": "SUDAH ADA PADA AREA SUPPOR( CALL DARI YUDHO)\n",
+    "id": 1767992025390
+  }
+]
